@@ -27,7 +27,7 @@ Dropping a component on a form changes nothing on the system. Your program
 decides when, usually from an install button or its installer, and each
 step has its undo: `UnregisterAll` and `Uninstall`.
 
-## 🚀 Get started
+## 📦 Get started
 
 1. [Install the two packages](GUIDE.md#install-in-lazarus). The components
    appear on the **FileAss** tab of the palette.
