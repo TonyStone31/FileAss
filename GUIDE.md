@@ -295,4 +295,31 @@ terminal. It also demonstrates association registration without a form.
 
 Thumbnail registration is a possible future option. It is not implemented.
 
+## Tested on
+
+| | Linux | Windows | macOS |
+|---|---|---|---|
+| Tested on | Mint, Cinnamon desktop | Windows 10, and Wine | Sequoia 15, Intel, in a virtual machine |
+| Built with | Lazarus trunk, FPC 3.3.1 | the same, cross-compiled | Lazarus 4.8, FPC 3.2.4 |
+| Core unit tests | ✅ | ✅ | ✅ |
+| Register and remove file types | ✅ | ✅ | not how a Mac does it - see the next row |
+| Installer export | ✅ `.desktop`, MIME, icons | ✅ `.reg` | ✅ `Info.plist`, accepted by Apple's `plutil` |
+| Document icons show in the file manager | ✅ | ✅ | not checked yet |
+| One instance: unit tests | ✅ | ✅ | ✅ |
+| Fifty copies started at once pick one primary and lose nothing | ✅ | ✅ | ✅ |
+| Launches queued while the first copy is still starting | ✅ | ✅ | ✅ |
+| A killed primary releases the instance, and its queue is kept | ✅ | ✅ | ✅ |
+| A document opened by the system is passed to the running copy | ✅ | ✅ | ✅ |
+| The demo, clicked through by hand | ✅ | ✅ | not yet |
+| Right-click menu entries | ✅ Nemo. Caja, Nautilus and Dolphin files are written but not yet tried in those file managers | ✅ Windows 11, in Explorer's menu under Show more options, on a folder, inside one and on a file type | not supported |
+
+Still wanted: the demo clicked through in Finder on a real Mac (and how the
+document icons look there), Apple Silicon, file types and the single
+instance on Windows 11, and file managers other than Cinnamon's. Test
+reports are welcome in the [issues](../../issues).
+
+The demo on macOS, where file types come from the app bundle:
+
+![The demo on macOS](images/macos/demo.png)
+
 Copyright (c) 2026 Tony Stone.
