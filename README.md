@@ -43,7 +43,7 @@ delivered once the application is ready.
 
 Put `TFileAssMenu` on a form, set its `Caption` and choose where it shows:
 on a folder, inside a folder, or on files. Dropping it on the form changes
-nothing on the system; your program decides when:
+nothing on the system. Your program decides when:
 
 ```pascal
 FileAssMenu1.Install;
@@ -75,7 +75,7 @@ every entry FileAss has put on the system.
 [application-menu launchers and icons](GUIDE.md#application-launchers-and-icons)
 and [console applications](GUIDE.md#console-applications) use the same core.
 The [developer guide](GUIDE.md) covers setup, properties and platform
-details; the Object Inspector shows a hint for every property.
+details, and the Object Inspector shows a hint for every property.
 
 ## ✅ Tested on
 
@@ -93,12 +93,12 @@ details; the Object Inspector shows a hint for every property.
 | A killed primary releases the instance, and its queue is kept | ✅ | ✅ | ✅ |
 | A document opened by the system is passed to the running copy | ✅ | ✅ | ✅ |
 | The demo, clicked through by hand | ✅ | ✅ | not yet |
-| Right-click menu entries | ✅ Nemo; Caja, Nautilus and Dolphin files are written but not yet tried in those file managers | ✅ registry, under Wine; not yet seen in Explorer | not supported |
+| Right-click menu entries | ✅ Nemo. Caja, Nautilus and Dolphin files are written but not yet tried in those file managers | ✅ Windows 11, in Explorer's menu under Show more options, on a folder, inside one and on a file type | not supported |
 
 Still wanted: the demo clicked through in Finder on a real Mac (and how the
-document icons look there), Apple Silicon, Windows 11 and its Explorer menu,
-and file managers other than Cinnamon's. Test reports are welcome in the
-[issues](../../issues).
+document icons look there), Apple Silicon, file types and the single
+instance on Windows 11, and file managers other than Cinnamon's. Test
+reports are welcome in the [issues](../../issues).
 
 ![The demo on macOS](images/macos/demo.png)
 

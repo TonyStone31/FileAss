@@ -42,7 +42,7 @@ is available for items in the **FileTypes** collection.
 
 | Property | Setting |
 |---|---|
-| `ApplicationID` | Required stable ID, e.g. `org.example.notepad`. Use your own ID; keep it unchanged between releases. |
+| `ApplicationID` | Required stable ID, e.g. `org.example.notepad`. Use your own ID and keep it unchanged between releases. |
 | `ApplicationName` | Required display name, e.g. `My Notepad`. |
 | `ApplicationDescription` | Optional short application description. |
 | `ExecutablePath` | Blank uses the running executable. Design-time preview and installer generation require the deployed executable's absolute path. |
@@ -53,7 +53,7 @@ is available for items in the **FileTypes** collection.
 | `LinuxApplicationIcon` | Launcher icon: SVG/128-pixel PNG path or installed theme name. Relative paths resolve beside the executable. |
 | `MacApplicationIcon` | Application icon filename, such as `App.icns`, supplied by the installer in the bundle's `Contents/Resources`. |
 | `FileTypes` | Collection of file extensions and their settings. |
-| `OnError` | Optional error event; methods also return a result. |
+| `OnError` | Optional error event. Methods also return a result. |
 
 </details>
 
@@ -71,13 +71,13 @@ is available for items in the **FileTypes** collection.
 | `LinuxIcon` | Optional SVG or 128-pixel PNG path, or installed icon-theme name. |
 | `MacIcon` | Optional icon filename in the bundle's Resources directory, e.g. `note.icns`. |
 | `Role` | macOS role: `farEditor` (default), `farViewer`, or `farNone`. |
-| `OpenArguments` | Optional arguments before the filename, e.g. `--`. FileAss adds the filename; omit `%1` and `%f`. Linux items must use the same arguments. |
+| `OpenArguments` | Optional arguments before the filename, e.g. `--`. FileAss adds the filename, so omit `%1` and `%f`. Linux items must use the same arguments. |
 
 </details>
 
 For custom icons on both platforms, set `WindowsIcon` to `icons/note.ico`
 and `LinuxIcon` to `icons/note.svg`. Relative paths resolve beside the
-executable; distribute those icon files with your application. All settings
+executable, so distribute those icon files with your application. All settings
 are saved in the form's `.lfm`.
 
 ## Register and remove
@@ -130,7 +130,7 @@ Outcome := FileAssMan1.GenerateDeploymentFiles(OutputDirectory);
 
 The demo's **Export** button demonstrates this using the demo executable's
 current location. Export is optional if your application uses runtime
-registration instead; the installer decides how to install the exported files.
+registration instead. The installer decides how to install the exported files.
 
 ## Application launchers and icons
 
@@ -141,25 +141,25 @@ entry and its icon. The demo's **Add to Applications menu** checkbox
 applies this option when you register or export.
 
 Registering writes the types and the launcher and refreshes the desktop's
-caches, which is what makes them take effect; the status reports a cache
+caches, which is what makes them take effect. The status reports a cache
 older than the files, so a repair knows to run the refresh again. Which
 program opens a type is the user's choice unless **ClaimDefault = True**,
 which also names this program as the default for its own types, the way
 `xdg-mime default` does, and reports any other program chosen there as
-needing repair. Leave it off for types other programs commonly handle;
-turn it on for a type that is the program's own.
+needing repair. Leave it off for types other programs commonly handle,
+and turn it on for a type that is the program's own.
 
 Exports use the same settings. A Linux installer can install the generated
 `applications/*.desktop` entry and icon resources, and optionally place a copy
 of that entry on the user's desktop. FileAss does not place desktop shortcuts
-automatically; the desktop may require the user to trust the copied launcher.
+automatically, and the desktop may require the user to trust the copied launcher.
 These launchers do not enable startup at login.
 
 On macOS, **MacApplicationIcon** adds `CFBundleIconFile` to the exported
-`Info.plist`. The installer supplies the `.app` bundle and its icon; FileAss does
+`Info.plist`. The installer supplies the `.app` bundle and its icon. FileAss does
 not create a bundle or desktop alias. How the icon looks in Finder has not
 been checked yet. Windows
-exports continue to contain associations; Start-menu and desktop shortcuts are
+exports continue to contain associations, and Start-menu and desktop shortcuts are
 handled by the Windows installer.
 
 ## Single-instance applications
@@ -171,8 +171,8 @@ The default **fimSingleInstance** mode quietly terminates secondary launches.
 For forwarding, choose **fimForwardParameters** and assign **OnParameters**.
 Set **FileAssMan.SupportsMultipleFiles = True** if your app accepts batches.
 The event receives a parameter list, the sender's working directory, and an
-`Initial` flag. Use the same handler for initial and forwarded launches;
-relative filenames are relative to the supplied directory.
+`Initial` flag. Use the same handler for initial and forwarded launches.
+Relative filenames are relative to the supplied directory.
 
 **AutoReady = True** delivers after normal form creation. For additional
 initialization, set it to `False` and set **ReadyForParameters = True** when
@@ -183,28 +183,28 @@ ready. Forwarded requests remain queued during initialization.
 
 | Property or event | Purpose |
 |---|---|
-| `Enabled` | Start automatically when the form loads; default `False`. Explicit `Start` is also available. |
+| `Enabled` | Start automatically when the form loads. Default `False`. Explicit `Start` is also available. |
 | `FileAssMan` | Optional reference supplying the application ID. |
 | `ApplicationID` | Stable reverse-domain ID when no FileAssMan is linked. |
-| `Mode` | `fimSingleInstance` ignores secondary launches; `fimForwardParameters` queues their parameters. |
-| `HandleFileOpenEvents` | Default `True`; route LCL file-open/drop events through the same ready-gated handler. Disable if already handling those events yourself. |
+| `Mode` | `fimSingleInstance` ignores secondary launches, `fimForwardParameters` queues their parameters. |
+| `HandleFileOpenEvents` | Default `True`. Routes LCL file-open/drop events through the same ready-gated handler. Disable if already handling those events yourself. |
 | `AutoReady` | Default `True`. Set `False` for explicit readiness control. |
 | `ReadyForParameters` | Gates event delivery without releasing instance ownership. |
-| `IncludeInitialParameters` | Default `True`; initial parameters use the same event. |
+| `IncludeInitialParameters` | Default `True`. Initial parameters use the same event. |
 | `AutoTerminateSecondary` | Default `True`. Set `False` to control secondary shutdown yourself. |
-| `OnParameters` | Handle the supplied parameters; copy the list if retaining it after the event. |
+| `OnParameters` | Handle the supplied parameters. Copy the list if retaining it after the event. |
 | `OnActivateRequested` | A forwarded launch has no parameters. By default the form component restores its owner form. |
 | `OnSecondaryInstance` | Runs in the secondary process after ignoring or queuing its launch. |
 | `OnError` | Reports failed startup or delivery. Unhandled errors display a dialog in GUI applications. |
 
 `Role` and `LastResult` report startup status. A queued request does not
 confirm that the application opened a document. Independent requests may
-arrive in a different order; each request preserves its own parameter list.
+arrive in a different order, but each request preserves its own parameter list.
 Callbacks run on the GUI thread. Set readiness to `False` to pause delivery.
 If other work runs in `FormCreate`, skip it when `Role <> firPrimary`.
 
 The FCL transport uses temporary files. Instance ownership uses an OS-held
-lock released when the process exits, including a crash; a leftover lock
+lock released when the process exits, including a crash, and a leftover lock
 file does not prevent startup. Forwarded requests still in the inbox remain for the next
 primary. Windows, Linux and macOS have been tested - on a Mac: slow starts,
 fifty launches at once, a killed primary, and documents opened by macOS.
@@ -216,7 +216,7 @@ fifty launches at once, a killed primary, and documents opened by macOS.
 `TFileAssMenu` puts one entry in the file manager's right-click menu, such as
 **Open MyApp Here**, that starts a program. Drop it on a form, set `Caption`,
 and tick the places in `ShowOn`. Nothing changes on the system until your
-program calls `Install`, from a button or an installer action; `Uninstall`
+program calls `Install`, from a button or an installer action, and `Uninstall`
 takes it out again. Use one component for each entry. Right-click it in the
 form designer to check the settings or preview the files and registry
 values it would write.
@@ -248,8 +248,8 @@ for I := 1 to ParamCount do
 | `Hint` | Optional tooltip, shown by Nemo and Caja. |
 | `LinuxIcon` | An icon-theme name, or an SVG or 128-pixel PNG file (installed into the user's icon theme). Blank shows none. |
 | `WindowsIcon` | An `.ico` file or a resource such as `C:\App\app.exe,0`. Blank uses the program's own icon. |
-| `MenuID` | Names what is installed, so `Uninstall` finds it again. Blank makes one from the program's file name and the `Caption`; set your own, such as `org.example.myapp.openhere`, if the caption may change. |
-| `OnError` | Optional error event; methods also return a result. |
+| `MenuID` | Names what is installed, so `Uninstall` finds it again. Blank makes one from the program's file name and the `Caption`. Set your own, such as `org.example.myapp.openhere`, if the caption may change. |
+| `OnError` | Optional error event. Methods also return a result. |
 
 </details>
 
@@ -272,11 +272,11 @@ is reported. Thunar keeps its actions in one shared file and is not supported.
 `HKEY_CURRENT_USER\Software\Classes`, as a verb on `Directory`,
 `Directory\Background`, and `*` or `SystemFileAssociations\<extension>`. No
 administrator rights are needed. With several items selected Explorer starts
-the program once for each; Linux file managers pass them all in one launch.
-On Windows 11 such entries appear under **Show more options**; the short menu
+the program once for each, while Linux file managers pass them all in one launch.
+On Windows 11 such entries appear under **Show more options**. The short menu
 needs a packaged app with a shell extension, which is outside what FileAss does.
 
-**macOS** has no per-user menu of this kind; `Install` says so.
+**macOS** has no per-user menu of this kind, and `Install` says so.
 
 ## Console applications
 
@@ -288,11 +288,11 @@ menu entries. None of them needs the LCL.
 
 For the instance manager: configure its ID, mode, and events, call `Start`, set readiness,
 and call `Poll` from the application's loop. `Start` returns `firPrimary`,
-`firSecondary`, or `firFailed`; console code decides whether to exit.
+`firSecondary`, or `firFailed`, and console code decides whether to exit.
 [FileAssConsole.lpr](demo/ConsoleExample/FileAssConsole.lpr) demonstrates this:
 run `FileAssConsole listen`, then `FileAssConsole -- "a document"` in another
 terminal. It also demonstrates association registration without a form.
 
-Thumbnail registration is a possible future option; it is not implemented.
+Thumbnail registration is a possible future option. It is not implemented.
 
 Copyright (c) 2026 Tony Stone.
