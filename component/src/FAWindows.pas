@@ -25,6 +25,12 @@ type
     function Preview(App: TFileAssManager; Text: TStrings): TFileAssResult; override;
   end;
 
+{ Registry helpers, shared with FAMenuWindows. }
+function ReadValue(Reg: TRegistry; const Key, Name: utf8string; out Value: utf8string): boolean;
+procedure DeleteTree(Reg: TRegistry; const Key: utf8string);
+function PruneKey(Reg: TRegistry; const Key: utf8string): boolean;
+procedure DeleteValue(Reg: TRegistry; const Key, Name: utf8string);
+
 implementation
 
 const
@@ -64,7 +70,6 @@ begin
   if (Status <> ERROR_SUCCESS) and (Status <> ERROR_FILE_NOT_FOUND) then RaiseLastOSError(Status);
 end;
 
-{ Deletes a key that has nothing left in it; True if it went. }
 function PruneKey(Reg: TRegistry; const Key: utf8string): boolean;
 var
   Names: TStringList;
@@ -84,7 +89,6 @@ begin
   end;
 end;
 
-{ Removes a value, then its key and the one above if that empties them. }
 procedure DeleteValue(Reg: TRegistry; const Key, Name: utf8string);
 begin
   if not Reg.OpenKey(UTF8Decode(Key), False) then Exit;

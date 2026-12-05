@@ -4,12 +4,13 @@
 
 # FileAss
 
-### File associations and single-instance apps for Lazarus.
+### File associations, single-instance apps and file manager menus for Lazarus.
 
-Two non-visual components for Free Pascal / Lazarus: `TFileAssMan` registers
-file associations with the operating system, and `TFileAssInstance` keeps
-one copy of an application running. Most setup is done in the Object
-Inspector, and the application code is the same on Windows and Linux.
+Three non-visual components for Free Pascal / Lazarus: `TFileAssMan` registers
+file associations with the operating system, `TFileAssInstance` keeps one
+copy of an application running, and `TFileAssMenu` adds an entry to the file
+manager's right-click menu. Most setup is done in the Object Inspector, and
+the application code is the same on Windows and Linux.
 
 ## 📄 File associations
 
@@ -38,12 +39,33 @@ handle `OnParameters`. Requests that arrive during startup are queued and
 delivered once the application is ready.
 [Forwarding, readiness and events](GUIDE.md#single-instance-applications)
 
+## 📂 "Open MyApp Here" in the file manager
+
+Put `TFileAssMenu` on a form, set its `Caption` and choose where it shows:
+on a folder, inside a folder, or on files. Dropping it on the form changes
+nothing on the system; your program decides when:
+
+```pascal
+FileAssMenu1.Install;
+// When removing it:
+FileAssMenu1.Uninstall;
+```
+
+The entry starts your program (or any other) with the folder or files as
+its parameters. Without a form, one line does it:
+`InstallFileMenu('Open MyApp Here');`
+[Menu entries](GUIDE.md#file-manager-menu-entries)
+
 ## Demo
 
 [Install the package](GUIDE.md#install-in-lazarus), then open
 [demo/FileAssDemo.lpi](demo/FileAssDemo.lpi). Register the sample types,
 click a document icon to find its file, and open more files into the running
 instance. The demo's `.lfm` shows the component settings.
+
+[demo/MenuManager/MenuManager.lpi](demo/MenuManager/MenuManager.lpi) keeps a
+list of right-click menu entries, installs and uninstalls them, and shows
+every entry FileAss has put on the system.
 
 <img src="demo/icons/blue-note.png" width="48" alt="Blue Note document icon"> <img src="demo/icons/amber-sketch.png" width="48" alt="Amber Sketch document icon">
 
@@ -71,10 +93,11 @@ details; the Object Inspector shows a hint for every property.
 | A killed primary releases the instance, and its queue is kept | ✅ | ✅ | ✅ |
 | A document opened by the system is passed to the running copy | ✅ | ✅ | ✅ |
 | The demo, clicked through by hand | ✅ | ✅ | not yet |
+| Right-click menu entries | ✅ Nemo; Caja, Nautilus and Dolphin files are written but not yet tried in those file managers | ✅ registry, under Wine; not yet seen in Explorer | not supported |
 
 Still wanted: the demo clicked through in Finder on a real Mac (and how the
-document icons look there), Apple Silicon, Windows 11, and file managers
-other than Cinnamon's. Test reports are welcome in the
+document icons look there), Apple Silicon, Windows 11 and its Explorer menu,
+and file managers other than Cinnamon's. Test reports are welcome in the
 [issues](../../issues).
 
 ![The demo on macOS](images/macos/demo.png)

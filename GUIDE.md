@@ -8,6 +8,7 @@
 - [Export files for an installer](#export-association-files-for-an-installer)
 - [Application launchers and icons](#application-launchers-and-icons)
 - [Single-instance applications](#single-instance-applications)
+- [File manager menu entries](#file-manager-menu-entries)
 - [Console applications](#console-applications)
 
 ## Install in Lazarus
@@ -15,7 +16,7 @@
 1. **Package → Open Package File (.lpk)** → open
    `component/fileass_runtime.lpk` → **Compile**.
 2. Open `component/fileass_design.lpk` → **Use → Install**.
-3. Allow Lazarus to rebuild and restart. Find `TFileAssMan` and `TFileAssInstance` on the **FileAss** palette.
+3. Allow Lazarus to rebuild and restart. Find `TFileAssMan`, `TFileAssInstance` and `TFileAssMenu` on the **FileAss** palette.
 
 When updating the component source, rebuild and restart Lazarus too: its
 installed components must match the properties saved in your forms.
@@ -210,12 +211,80 @@ fifty launches at once, a killed primary, and documents opened by macOS.
 
 </details>
 
+## File manager menu entries
+
+`TFileAssMenu` puts one entry in the file manager's right-click menu, such as
+**Open MyApp Here**, that starts a program. Drop it on a form, set `Caption`,
+and tick the places in `ShowOn`. Nothing changes on the system until your
+program calls `Install`, from a button or an installer action; `Uninstall`
+takes it out again. Use one component for each entry. Right-click it in the
+form designer to check the settings or preview the files and registry
+values it would write.
+
+```pascal
+Outcome := FileAssMenu1.Install;
+if not Outcome.Succeeded then
+  ShowMessage(Outcome.Message);
+```
+
+The program receives the folder or files as its parameters, after any
+`Arguments`, so read them the usual way:
+
+```pascal
+for I := 1 to ParamCount do
+  OpenFolderOrFile(ParamStr(I));
+```
+
+<details>
+<summary><strong>Menu properties</strong></summary>
+
+| Property | Setting |
+|---|---|
+| `Caption` | Required. The text in the menu, such as `Open MyApp Here`. |
+| `ShowOn` | Default `[fmpFolder, fmpInsideFolder]`. `fmpFolder` is a selected folder, `fmpInsideFolder` the empty space of the folder being shown, `fmpFile` selected files. |
+| `FileExtensions` | With `fmpFile`, only these, such as `.md;.txt`. Blank means every file. |
+| `ExecutablePath` | The program to start. Blank means the running program. |
+| `Arguments` | Put before the folder or file names, such as `--new-window`. Quote an argument with spaces. |
+| `Hint` | Optional tooltip, shown by Nemo and Caja. |
+| `LinuxIcon` | An icon-theme name, or an SVG or 128-pixel PNG file (installed into the user's icon theme). Blank shows none. |
+| `WindowsIcon` | An `.ico` file or a resource such as `C:\App\app.exe,0`. Blank uses the program's own icon. |
+| `MenuID` | Names what is installed, so `Uninstall` finds it again. Blank makes one from the program's file name and the `Caption`; set your own, such as `org.example.myapp.openhere`, if the caption may change. |
+| `OnError` | Optional error event; methods also return a result. |
+
+</details>
+
+`GetStatus` and `IsInstalled` tell whether the entry is in place, and
+`Install` run again after a change replaces it. `FileAssMenuList` lists every
+entry FileAss has installed for the user, by any program, and
+`FileAssMenuRemove` takes one out by its ID. Without a form,
+`InstallFileMenu('Open MyApp Here')` and `RemoveFileMenu('Open MyApp Here')`
+from `FAMenuCore` do the whole job for the running program.
+
+**Linux.** FileAss writes an action for each file manager it finds: Nemo and
+Caja actions, a Nautilus script and Dolphin service menus, all under the
+user's data folder and each marked with the `MenuID`. A file of the same name
+that it did not write is left alone and that file manager is skipped.
+Nautilus lists entries under **Scripts**. Dolphin shows a folder entry on the
+empty space too, and matches files by MIME type, so an extension no type knows
+is reported. Thunar keeps its actions in one shared file and is not supported.
+
+**Windows.** The entry is written for the current user under
+`HKEY_CURRENT_USER\Software\Classes`, as a verb on `Directory`,
+`Directory\Background`, and `*` or `SystemFileAssociations\<extension>`. No
+administrator rights are needed. With several items selected Explorer starts
+the program once for each; Linux file managers pass them all in one launch.
+On Windows 11 such entries appear under **Show more options**; the short menu
+needs a packaged app with a shell extension, which is outside what FileAss does.
+
+**macOS** has no per-user menu of this kind; `Install` says so.
+
 ## Console applications
 
 A program with no forms creates the same classes the components are made of:
 **TFileAssManager** from **FACore** for the file types (`TFileAssMan` is that
-class on the palette), and **TFileAssInstanceManager** from **FAInstanceCore**
-for the single instance. Neither needs the LCL.
+class on the palette), **TFileAssInstanceManager** from **FAInstanceCore**
+for the single instance, and **TFileAssMenuManager** from **FAMenuCore** for
+menu entries. None of them needs the LCL.
 
 For the instance manager: configure its ID, mode, and events, call `Start`, set readiness,
 and call `Poll` from the application's loop. `Start` returns `firPrimary`,

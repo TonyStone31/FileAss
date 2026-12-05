@@ -12,9 +12,41 @@ type
     procedure ExecuteVerb(Index: integer); override;
   end;
 
+  { Right-click on a TFileAssMenu in the form designer.  It checks and
+    previews; installing is left to the running program. }
+  TFileAssMenuComponentEditor = class(TComponentEditor)
+  public
+    function GetVerbCount: integer; override;
+    function GetVerb(Index: integer): string; override;
+    procedure ExecuteVerb(Index: integer); override;
+  end;
+
 implementation
 
-uses Forms, Controls, StdCtrls, Dialogs, PropEdits, FileAssMan, FATypes;
+uses Forms, Controls, StdCtrls, Dialogs, PropEdits, FileAssMan, FileAssMenu, FATypes;
+
+procedure ShowText(const Title: string; Text: TStrings);
+var
+  PreviewForm: TForm;
+  Memo: TMemo;
+begin
+  PreviewForm := TForm.CreateNew(nil);
+  try
+    PreviewForm.Caption := Title;
+    PreviewForm.SetBounds(0, 0, 800, 560);
+    PreviewForm.Position := poScreenCenter;
+    Memo := TMemo.Create(PreviewForm);
+    Memo.Parent := PreviewForm;
+    Memo.Align := alClient;
+    Memo.ReadOnly := True;
+    Memo.WordWrap := False;
+    Memo.ScrollBars := ssAutoBoth;
+    Memo.Lines.Assign(Text);
+    PreviewForm.ShowModal;
+  finally
+    PreviewForm.Free;
+  end;
+end;
 
 function TFileAssComponentEditor.GetVerbCount: integer;
 begin
@@ -94,6 +126,52 @@ begin
     end;
     4: ShowMessage('FileAss' + LineEnding + 'Copyright (c) 2026 Tony Stone' + LineEnding + '0BSD license' + LineEnding +
         'Registers your program for its file types. Which program is the default stays the user''s choice.');
+  end;
+end;
+
+function TFileAssMenuComponentEditor.GetVerbCount: integer;
+begin
+  Result := 3;
+end;
+
+function TFileAssMenuComponentEditor.GetVerb(Index: integer): string;
+begin
+  case Index of
+    0: Result := 'Validate Settings...';
+    1: Result := 'Preview What Gets Installed...';
+    2: Result := 'About FileAss Menus...';
+    else
+      Result := '';
+  end;
+end;
+
+procedure TFileAssMenuComponentEditor.ExecuteVerb(Index: integer);
+var
+  Menu: TFileAssMenu;
+  Outcome: TFileAssResult;
+  Text: TStringList;
+begin
+  Menu := TFileAssMenu(Component);
+  case Index of
+    0: ShowMessage(Menu.Validate.Message);
+    1: begin
+      Text := TStringList.Create;
+      try
+        Outcome := Menu.Preview(Text);
+        if Outcome.Succeeded then
+        begin
+          Text.Insert(0, Outcome.Message);
+          Text.Insert(1, '');
+          ShowText('What Install would put on this system', Text);
+        end
+        else
+          ShowMessage(Outcome.Message);
+      finally
+        Text.Free;
+      end;
+    end;
+    2: ShowMessage('FileAss menus' + LineEnding + 'Copyright (c) 2026 Tony Stone' + LineEnding + '0BSD license' + LineEnding +
+        'Adds an entry to the file manager''s right-click menu that starts a program. Nothing changes on the system until the program calls Install.');
   end;
 end;
 
