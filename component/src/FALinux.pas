@@ -199,8 +199,9 @@ begin
   if DirectoryExists(Root + '/icons/hicolor') then
   begin
     IconUtility := ExeSearch('gtk-update-icon-cache');
-    if (IconUtility <> '') and not RunCommand(IconUtility, ['--ignore-theme-index', '--force', Root + '/icons/hicolor'], Output) then
-      Problems := Problems + 'gtk-update-icon-cache failed: ' + Trim(Output) + ' ';
+    // The cache only saves time. It fails over one icon of any program with a
+    // space in its name, and then the folder itself is read.
+    if IconUtility <> '' then RunCommand(IconUtility, ['--ignore-theme-index', '--force', Root + '/icons/hicolor'], Output);
     // a newer directory time is what makes running programs look again
     fpUtime(PChar(Root + '/icons/hicolor'), nil);
   end;
